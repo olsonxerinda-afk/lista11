@@ -54,8 +54,6 @@ li.done .ck{background:var(--ok);border-color:var(--ok);color:#fff}
 .add input{flex:1}
 .empty{padding:40px;text-align:center;color:var(--mute);grid-column:1/-1}
 .foot{max-width:1100px;margin:0 auto;padding:4px 16px 40px;display:flex;gap:8px;flex-wrap:wrap;color:var(--mute);font-size:13px;align-items:center}
-
-/* Tela de bloqueio */
 .lock-screen{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px}
 .lock-screen.hidden{display:none}
 .lock-card{width:100%;max-width:360px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px;box-shadow:0 12px 32px rgba(0,0,0,.08)}
@@ -64,11 +62,11 @@ li.done .ck{background:var(--ok);border-color:var(--ok);color:#fff}
 .lock-form{display:flex;flex-direction:column;gap:10px;margin-top:18px}
 .lock-btn{background:var(--acc);color:var(--card);border-color:var(--acc);font-weight:600;padding:10px 14px}
 .lock-err{color:var(--err);font-size:13px;min-height:18px;margin:0}
-
 @media print{header .tools,.add,.ck,.foot button,.lock-screen{display:none}header{position:static}.t.shut ul{display:block}}
 </style>
 </head>
 <body class="locked">
+
 <div class="lock-screen" id="lockScreen" role="dialog" aria-modal="true" aria-labelledby="lockTitle">
   <div class="lock-card">
     <div class="lock-head">
@@ -102,12 +100,15 @@ li.done .ck{background:var(--ok);border-color:var(--ok);color:#fff}
 <button class="chip" data-f="out">Em falta</button>
 <button class="chip" data-f="in">Presentes</button>
 </div></div></header>
+
 <main id="app"></main>
+
 <div class="foot">
 <button id="exp">Expandir tudo</button><button id="col">Recolher tudo</button><button id="prt">Imprimir</button>
 <button id="rst">Limpar presenças</button><button id="lck">Bloquear ecrã</button>
 <span>Toque no nome para editar · toque em “2 pess.” para alterar o número de pessoas.</span>
 </div>
+
 <script>
 const PASS = "ACJ2026";
 const AUTH_KEY = "sonare-unlocked-v1";
@@ -158,31 +159,96 @@ let alreadyUnlocked = false;
 try { alreadyUnlocked = sessionStorage.getItem(AUTH_KEY) === "1"; } catch (e) {}
 setLocked(!alreadyUnlocked);
 
-// Incremente RAW_VER sempre que alterar nomes ou mesas no RAW para forçar a atualização
-const RAW_VER = 1;
+const RAW_VER = 5;
 
 const RAW = [
-  ["Mesa 1 (Diamante Branco)", "Helena Lome|Artur Lome|Artimiza Lome|Piedade Manhique|Zélia|Maria|Cláudio Massingarela|Deolinda Massingarela|Gracinda Massingarela|Marinela de Almeida|Lindo|Esposa Lindo"],
-  ["Mesa Black Diamond", "Magno|Kelvínia|Micael|Ana Marcia"],
-  ["Mesa 2 (Diamante Amarelo)", "Celeste Juvane|Valéria Massingarela|Florência Massingarela|Eugênio Manhiça|Florentino Massingarela|Maita Massingarela|Elvira Uane|Madalena Macheieie|Madalena Cumbane|Aluizio Massingarela"],
-  ["Mesa 3 (Diamante Azul)", "Madalela Langa|Sancho Mabaço|Armentina|Stelio|Rindz|Edwin|Junior|Bongane|Edson Aurelio|Eurico Sarmento"],
-  ["Mesa 4 (Diamante Rosa)", "Aulígia|Regina|Luwana|Fileta|Marta|Whitney|Elton|Gerson|Clemente|Gustavo"],
-  ["Mesa 5 (Ágata Negra)", "Mário Chemane|Lúcia Chemane|Deolinda|Belarmino Muiambo|Reinaldo Silva|Ermelindo Começar|Gina|Sebastião Lome|Cristina Lome|Alvaçone Mahumane|Filó|Arsernia"],
-  ["Mesa 6 (Safira)", "Leta Manhique|Bento Manhique|Quitéria|João Carlos|Zanguito|Odvalda|Leanda Manhique|Lúcia|Henica|Henica Esposo"],
-  ["Mesa 7 (Quartzo Rosa)", "Loide Pereira|Emiliano Perreira|Natacha|Geraldo|Mercia|Yuri Manhiça|Naira Manhiça|Carol|Ancha|Lino|Bruno"],
-  ["Mesa 8 (Rubi)", "Carlos Lemos|Nilza Lemos|Tia Tininha Cló|Xiquinho|Zinha|Avó Cló|Avó Rabeca|Minora|Esposo Minora"],
-  ["Mesa 9 (Ametista)", "Laila|Beth|Mana Macice|Kendy|Rosa Rute|Popinha|Zaina|Tawai|Atália|Jessica"],
-  ["Mesa 10 (Alexandrita)", "Pascoal|Celeste|Odvalda|Clara|Elísio|Tania|Tio Orlando|Tia Irene|Luís Camões|Deolinda Camões"],
-  ["Mesa 11 (Esmeralda)", "Emília|Leandra|Natalia|T. Gina|Laurinha|Ângela|Nilza|Sónia|Amélia|Dona Paula"],
-  ["Mesa 12 (Malaquita)", "Mano Dudu|Mana Nana|Eder Uane|Elda Uane|Silvio Mula|Dulce Mula|Dione|Guilima|Uanito|Lili|Mica|Graciete"],
-  ["Mesa 13 (Turmalina)", "Flora Zandamela|Avó Celina|Adélia|Casimiro|Kito|Verónica|Sofia|Sundy|Yuran|Cló"],
-  ["Mesa 14 (Jade)", "Melánia|Tiluana|Yuniss|Irene|Dírcia|Shelton|Saria|Edilene|Teresa|Litsako|Bruno Juvane|Esposa - Bruno Juvane"],
-  ["Mesa 15 (Água-Marinha)", "Larsen Macabi|Nilza Macabi|Hélder Fumo|Edite Fumo|Lizete Faria|Rosa Bila|Alsergia|Dom Carlos|Padre Emílio|Padre Adérito"],
-  ["Mesa 16 (Selenita)", "Luisa|Rui|Fâtima|Isaque|Tia Sandra|Tia Angêlica|Linda|Milena|Prima Belita|Ana Maria"],
-  ["Mesa 17 (Olho de Tigre)", "Edson Jorge|Carmen Jorge|Ermelinda Tinga|Mauro Tinga|Abdurahimo|Maiyara|Ercílio|Esposa Ercílio|Namburete|Esposa Namburete"],
-  ["Mesa 18 (Topázio)", "Jaime Joaquim|Esposa Jaime Joaquim|Hagy|Esposa Hagy|Massalane|Massalane Esposa|Anselmo|Eduardo Humbane|Esposa Eduardo Humbane|Tio Victo"],
-  ["Mesa 19 (Lápis-Lazúli)", "Djeny|Esposo Djeny|Shairy|Esposo Shairy|Schelsea|Esposo Schelsea|Lina|Esposo Lina|Maria Sara|Jacline|Laercio|Esposa Laércio"],
-  ["Mesa 20 (Opala)", "Antonieta|Nelson|Inés|Zizito|Mercio|Klerk|Gaspar|Esposa Gaspar|Quito|Esposa Quito"]
+  // MESAS 1–6
+  ["Mesa 1",
+  "Rizvan|Shenaz|Rehan|Bilkiss|Azim|Sadia|Assif|Shamila|Rosmina|Sacur|Bushra|Sarfaraz"],
+
+  ["Mesa 2",
+  "Sobia|Ibrahim|Hajra Nani|Gani Fo|Zarina|Yasmin|Roshan|Ahmed|Marzina|Tehmina|Nuzhat|Fayaz"],
+
+  ["Mesa 3",
+  "Ismael|Mehnaz|Shaiza|Ziyad|Filha|Filha|Shahil|Mehek|Suhema|Yussuf|Amna|Nauchad"],
+
+  ["Mesa 4",
+  "Tio Calu|Najma|Shiraz|Amna|Keiss|Yasmin|Abdula|Sadia Iqbal|Yassin Taibo|Tio Altaf|Sazia Taibo|M. Yassin"],
+
+  ["Mesa 5",
+  "Muzamil|Asma|Mahanur|Urooj|Moeen|Aisha (Usmat)|Ibrahim|Umara|Mahira|Nabil|Aamilah|Hamdan"],
+
+  ["Mesa 6",
+  "Samina|Yunus|Nassela|Mitha|Fatima Bibi|Yassin|Noshina|Ridwan|Rubina|Nagib|Bushi|Mae de Rubina"],
+
+  // MESAS 7–12
+  ["Mesa 7",
+  "Nassu|Altaf|Kaucer|Nishat|Issuf|Zinat|Moshin|Shazia|Imran|Maleha|Aisha Altaf|Zian Moshin"],
+
+  ["Mesa 8",
+  "Banu Fui|Yasmin Fui|Rukssana Babi|Wahid Anv|Shabana Babi|Shezad Mamu|Sarfaraz Mamu|Mehrin|Hanif|Aziza|Atfa|Raissa Wahid"],
+
+  ["Mesa 9",
+  "Sajid|Sultana|Samir|Hafsa|Chezad|Afrin|Naian|Sabina Ali|Farah|Mamad|Fazila|Assif"],
+
+  ["Mesa 10",
+  "Shenuma|Shabir|Shyrose|Shoeb|Salman|Nayara|Hafsa|Ahmad|Suraya|Mae de Shenuma|Hana"],
+
+  ["Mesa 11 (17 convidados)",
+  "Naim|Muzamil|Zein|Samiaizal|Fardin|Mumzi|Suheil Shahid|Abubakar|Uzeir|Zaimhite Shark|Nur Sajid|Uzi|Radi|Danish|Uweis Dassat|Muniz Pemba|Shezad Yunuss"],
+
+  ["Mesa 12 (17 convidados)",
+  "Farid|Sadika|Rehan Fayaz|Zahira|Hamza Rassul|Huneisa|Nadat|Shazia|Talha|Zahra|Tayab|Zahra|Bha Zidan|Esposa|Suheil Nissar|Fatima|Suneya Adam"],
+
+  // MESAS 13–20
+  ["Mesa 13",
+  "Fatima|Tahir|Arbaz|Zakia|Tia Yasmin|Mae de Arbaz|Rizvana Asma|Ismail Asma|Zuber Anvar|Fatima Zuber|Rumaissa|A Rehman"],
+
+  ["Mesa 14",
+  "Fiona|Haji|Sumera|Somia|Marido|Tio Salim|Esposa|Saiba|Moeen|Hanifa|Haya|Tehmina"],
+
+  ["Mesa 15",
+  "Mahmuda Apa|Shahid|Any|Khalid|Bibi White Shark|Moma|Salim Cparis|Makssud Saima|M Razak|Zahra|Raisse|Mariam"],
+
+  ["Mesa 16",
+  "Aissa Khala|Tahera|Tia Amina|Tio Yussuf|Aisha Wahid|Wahid Mehtar|Tia Salma|Tio Amin|Tios Mehtar|Heena|Zein|Mariam"],
+
+  ["Mesa 17",
+  "Sarfaraz Kiani|Esposa|Ismail Kiani|Esposa|Rizvan Fabrica|Esposa|Kamran|Esposa|Molana Uwis|Esposa|Filha de Rizvan"],
+
+  ["Mesa 18",
+  "Imran Bava|Esposa|Idriss Bava|Esposa|Zohra Unty|Hanif Vosso|Gulnaz|Shamira|Irshad|Arman|Shahista|Nawaz"],
+
+  ["Mesa 19",
+  "Mahira Yacob|Madina Issac|Muzakhir Satar|Mariya Assan|Fahiza Yacob|Saad Naim|Yusra|Aliyah|Salman|Ahmad Arif|Ossama"],
+
+  ["Mesa 20",
+  "Aysha|Sarah|Safiyah|Alisha|Zahra Moeen|Kaamilah Moeen|Yunus Moen|Sarah|Sania|Zaim|Fatima Zahra"],
+
+  // MESAS 33–40
+  ["Mesa 33",
+  "Wahid Autopac|Esposa|Ibrahim Dado|Esposa|Akbar|Yasser Taqwa|Esposa|Firoz Judge|Esposa|Zuneid|Shabana"],
+
+  ["Mesa 34",
+  "Sonam|Darmit|Rinku|Esposa|Savera|Marido|Vizzinho Baglo|Esposa|Roshan Machava|Roshan Machava|Roshan Machava|Danuvia"],
+
+  ["Mesa 35",
+  "Sumeiya|Suheila|Sahim|Sheila|Ruraya Bikha|Sahad|Rizvan Alimamad|Azra|Zahra Talisma|Rehana Panjwani|Kassim Panjwani|Liyana"],
+
+  ["Mesa 36",
+  "Andrea Hoyn|Esposo|Selma|Nunusha|Ruraya Bikha|Abdul Rehman Bikha|Rfarzana Casa Sorte|Ahmad Abba|Amina Abba|Amirah"],
+
+  ["Mesa 37",
+  "Uweiza|Femida|Shaida|Tio Fayaz|Shamim|Gulbanu|Rozmin|Yusuf|Rafik|Shenia|Nunu|Filho"],
+
+  ["Mesa 38",
+  "Zaim|Ziyad|Zayan|Saad|Yassin|Hassnein|Laura|Gina|Muhamad|Amad|Filho"],
+
+  ["Mesa 39",
+  "Inayah|Zahra|Muskan|Aiza|Zeinab|Maariyah|Mariam|Zuhi|Ayah|Mahira|Aleena"],
+
+  ["Mesa 40",
+  "Hamza|Amaan|Hajee|Muh Wahid|Muaz|Mikael|Shezan|Hassan|Hussein|Filho de Haji|Filho de Haji"]
 ];
 
 const KEY = "sonare-convidados-v3";
@@ -200,7 +266,6 @@ const fresh = () => {
   }));
 };
 
-// Mescla o novo RAW com o estado existente para manter presenças/horários
 function mergeWithRaw(prevTables) {
   const next = fresh();
   const prevMap = new Map();
@@ -210,7 +275,6 @@ function mergeWithRaw(prevTables) {
     prevTables.forEach(t => {
       prevOpen.set(t.id, !!t.open);
       (t.g || []).forEach(g => {
-        // Chave por mesa + posição ou id
         prevMap.set(`${t.id}:${g.id}`, g);
       });
     });
@@ -225,7 +289,6 @@ function mergeWithRaw(prevTables) {
         ...g,
         c: old.c ? 1 : 0,
         t: old.t || "",
-        // Só reaproveita p se o número de pessoas não foi alterado manualmente antes
         p: old.p && old.p !== pax(old.n) ? old.p : pax(g.n)
       };
     });
@@ -248,13 +311,13 @@ if (rawChanged) {
   try { localStorage.setItem(VER_KEY, String(RAW_VER)); } catch (e) {}
 }
 
-let mode = "wait", DB = null, canW = true, live = false, pending = 0, seeding = 0;
+let mode = "wait", DB = null, canW = true, live = false, pending = 0, seeding = 0, forceRawFromDb = rawChanged;
 
 function saveLocal() {
   try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
 }
 
-const ok = () => canW && (mode === "live" || mode === "local");
+const ok = () => canW;
 const ST = {
   wait: ["A ligar…", "var(--mute)"],
   live: ["● Ao vivo: sincronizado em todos os dispositivos", "var(--ok)"],
@@ -270,7 +333,7 @@ function setSt() {
 
 function push(t, g, del) {
   saveLocal();
-  if (!DB || !live) return;
+  if (!DB || !live || !canW) return;
   const r = DB.collection("guests").doc(g.id);
   (del ? r.delete() : r.set({ t: t.id, n: g.n, p: g.p, c: g.c, ts: g.t, o: g.o || 0 }))
     .catch(() => {
@@ -279,7 +342,6 @@ function push(t, g, del) {
     });
 }
 
-// Se RAW_VER mudou, atualiza os documentos no DB em tempo real
 async function syncRawToDb() {
   if (!DB || !canW) return;
   for (const t of S.t) {
@@ -296,11 +358,29 @@ async function syncRawToDb() {
 
 function rebuild(docs) {
   const openMap = new Map(S.t.map(t => [t.id, t.open]));
-  const by = fresh().map(t => ({ id: t.id, name: t.name, open: openMap.has(t.id) ? openMap.get(t.id) : true, g: [] }));
+  const rawIndex = new Map();
+  if (forceRawFromDb) {
+    S.t.forEach(t => (t.g || []).forEach(g => rawIndex.set(g.id, g)));
+  }
+  const by = fresh().map(t => ({
+    id: t.id,
+    name: t.name,
+    open: openMap.has(t.id) ? openMap.get(t.id) : true,
+    g: []
+  }));
   docs.forEach(d => {
     const v = d.data();
-    if (v && by[v.t]) {
-      by[v.t].g.push({ id: d.id, n: String(v.n), p: +v.p || 1, c: v.c ? 1 : 0, t: v.ts || "", o: +v.o || 0 });
+    const target = v ? by.find(t => t.id === v.t) : null;
+    if (target) {
+      const rawItem = forceRawFromDb ? rawIndex.get(d.id) : null;
+      target.g.push({
+        id: d.id,
+        n: rawItem ? rawItem.n : String(v.n),
+        p: rawItem ? rawItem.p : (+v.p || 1),
+        c: v.c ? 1 : 0,
+        t: v.ts || "",
+        o: rawItem ? rawItem.o : (+v.o || 0)
+      });
     }
   });
   by.forEach(t => t.g.sort((a, b) => a.o - b.o));
@@ -332,10 +412,16 @@ async function seed() {
 
 async function init() {
   setSt();
+  if (!window.claude || typeof window.claude.use !== "function") {
+    mode = "local";
+    setSt();
+    saveLocal();
+    return;
+  }
   let db = null, user = null;
   try {
-    db = await claude.use("db");
-    user = await claude.use("user");
+    db = await window.claude.use("db");
+    user = await window.claude.use("user");
   } catch (e) {}
   if (!db) {
     mode = "local";
@@ -364,6 +450,7 @@ async function init() {
     if (rawChanged && !didRawSync && canW) {
       didRawSync = true;
       await syncRawToDb();
+      forceRawFromDb = false;
     }
 
     rebuild(snap.docs);
